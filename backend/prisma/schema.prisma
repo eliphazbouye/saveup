@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  firstName      String
+  lastName      String
+  password  String
+  avatarUrl  String
+  emailVerifiedAt   DateTime?
+  currencyCode  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Category {
+    id  Int @id @default(autoincrement())
+    name    String
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @updatedAt
+}
+
+model Income {
+    id Int @id  @default(autoincrement())
+    userId  Int
+    user  User  @relation(fields: [userId], references: [id])
+    categoryId  Int
+    category  Category  @relation(fields: [categoryId], references: [id])
+    paymentMethodId Int
+    paymentMethod   PaymentMethod   @relation(fields: [paymentMethodId], references: [id])
+    description String
+    source  String
+    transationDate  DateTime    @default(now())
+    isRecurring Boolean @default(false)
+    recurringTransationId   Int
+    recurringTransation RecurringTransation @relation(fields: [recurringTransationId], references: [id])
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @updatedAt
+}
+
+model Expense {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  categoryId  Int
+  date      DateTime @default(now())
+  category Category @relation(fields: [categoryId], references: [id])
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model PaymentMethod {
+
+}
